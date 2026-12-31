@@ -24,5 +24,6 @@ for f in $(adb shell run-as "$PKG" ls files/shots | tr -d '\r'); do
   adb exec-out run-as "$PKG" cat "files/shots/$f" > "evidence/$f"
 done
 adb logcat -d -s WebViewChromium:* chromium:* > evidence/logcat-webview.txt || true
+adb logcat -d -s GhirasTest:* > evidence/test-steps.txt || true
 ls -l evidence
 exit "$TEST_RC"

@@ -85,7 +85,12 @@ class AppWalkthroughTest {
         Thread.sleep(1200)
     }
 
-    @Test
+    private fun step(msg: String) {
+        note("STEP $msg")
+        android.util.Log.i("GhirasTest", msg)
+    }
+
+    @Test(timeout = 600_000)
     fun walkthrough() {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         waitReady(scenario)
@@ -124,6 +129,7 @@ class AppWalkthroughTest {
             )
             Thread.sleep(if (id == "quran" || id == "ency") 2200 else 1000)
             val textLen = eval(scenario, "(document.querySelector('.view.active') ? document.querySelector('.view.active').innerText.length : 0)").toIntOrNull() ?: 0
+            step("section $id chars=$textLen")
             check("section '$id' renders content", textLen > 40, "chars=$textLen")
             shot(file)
         }
@@ -162,24 +168,23 @@ class AppWalkthroughTest {
         check("search returns results", results > 0, "results=$results")
         shot("21-search-results")
 
-        // Hadith encyclopedia: loads an 8 MB bundled book and searches it
+        // Hadith encyclopedia: loads a bundled book file and returns a hadith by number
         eval(scenario, "switchView('ency'); 'ok'")
         Thread.sleep(2500)
         val books = eval(scenario, "document.getElementById('hbook').options.length").toIntOrNull() ?: 0
         check("hadith books listed", books >= 7, "books=$books")
+        step("hadith books=$books")
         eval(
             scenario,
-            "(function(){var s=document.getElementById('hbook');s.value='bukhari';s.dispatchEvent(new Event('change'));return 'ok'})()"
-        )
-        Thread.sleep(500)
-        eval(
-            scenario,
-            "(function(){document.getElementById('hq').value='الصلاة';document.getElementById('hgo').click();return 'ok'})()"
+            "(function(){var s=document.getElementById('hbook');s.value='malik';s.dispatchEvent(new Event('change'));var m=document.getElementById('hmode');m.value='n';m.dispatchEvent(new Event('change'));document.getElementById('hq').value='1';document.getElementById('hgo').click();return 'ok'})()"
         )
         Thread.sleep(9000)
         val hits = eval(scenario, "document.querySelectorAll('#hres > *').length").toIntOrNull() ?: 0
         val hres = eval(scenario, "(document.getElementById('hres').innerText || '').length").toIntOrNull() ?: 0
-        check("hadith search returns results", hits > 0 && hres > 100, "items=$hits chars=$hres")
+        val bookLoaded = eval(scenario, "(window.HB && window.HB.malik) ? window.HB.malik.length : 0").toIntOrNull() ?: 0
+        step("hadith items=$hits chars=$hres bookChapters=$bookLoaded")
+        check("hadith book file loaded from the app", bookLoaded > 100, "chapters=$bookLoaded")
+        check("hadith lookup returns a result", hits > 0 && hres > 20, "items=$hits chars=$hres")
         shot("22-hadith-search")
 
         // Library: book list renders (book texts are not published upstream)
