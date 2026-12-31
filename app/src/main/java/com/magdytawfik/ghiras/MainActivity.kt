@@ -215,7 +215,20 @@ class MainActivity : ComponentActivity() {
             override fun shouldInterceptRequest(
                 view: WebView,
                 request: WebResourceRequest
-            ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+            ): WebResourceResponse? {
+                // The bundled app has nothing to cache: hand back an inert service worker
+                // so the site's own registration succeeds instead of failing.
+                if (request.url.path?.endsWith("/sw.js") == true) {
+                    val body = "self.addEventListener('install',function(e){self.skipWaiting()});" +
+                        "self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});"
+                    return WebResourceResponse(
+                        "application/javascript",
+                        "UTF-8",
+                        java.io.ByteArrayInputStream(body.toByteArray(Charsets.UTF_8))
+                    )
+                }
+                return assetLoader.shouldInterceptRequest(request.url)
+            }
 
             override fun shouldOverrideUrlLoading(
                 view: WebView,
@@ -285,7 +298,7 @@ class MainActivity : ComponentActivity() {
         val poll = object : Runnable {
             override fun run() {
                 web.evaluateJavascript(
-                    "(function(){try{return (document.readyState==='complete' && typeof window.QD!=='undefined' && window.QD && window.QD.length>0) ? 'ready':'waiting'}catch(e){return 'waiting'}})()"
+                    "(function(){try{return (typeof window.QD!=='undefined' && typeof window.switchView==='function') ? 'ready':'waiting'}catch(e){return 'waiting'}})()"
                 ) { result ->
                     tries++
                     if (result != null && result.contains("ready")) {
