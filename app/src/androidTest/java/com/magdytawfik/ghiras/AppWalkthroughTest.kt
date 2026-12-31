@@ -117,7 +117,11 @@ class AppWalkthroughTest {
 
         // every section
         for ((id, file) in views) {
-            eval(scenario, "switchView('$id'); 'ok'")
+            // click the real section button so the site's own handler runs, like a user tap
+            eval(
+                scenario,
+                "(function(){var b=document.querySelector('[data-view=\"$id\"]');if(b){b.click();return 'clicked'}switchView('$id');return 'fallback'})()"
+            )
             Thread.sleep(if (id == "quran" || id == "ency") 2200 else 1000)
             val textLen = eval(scenario, "(document.querySelector('.view.active') ? document.querySelector('.view.active').innerText.length : 0)").toIntOrNull() ?: 0
             check("section '$id' renders content", textLen > 40, "chars=$textLen")

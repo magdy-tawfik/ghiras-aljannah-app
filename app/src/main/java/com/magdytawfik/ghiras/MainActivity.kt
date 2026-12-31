@@ -179,7 +179,19 @@ class MainActivity : ComponentActivity() {
                 """
                 (function(){
                   // The bundled app needs no service worker: every asset is already on disk.
-                  try{ Object.defineProperty(Navigator.prototype,'serviceWorker',{configurable:true,get:function(){return undefined}}); }catch(e){}
+                  // A no-op stub keeps the site's own registration call harmless.
+                  try{
+                    var swStub={
+                      register:function(){return Promise.resolve({scope:'/'})},
+                      getRegistration:function(){return Promise.resolve(undefined)},
+                      getRegistrations:function(){return Promise.resolve([])},
+                      ready:new Promise(function(){}),
+                      controller:null,
+                      addEventListener:function(){},
+                      removeEventListener:function(){}
+                    };
+                    Object.defineProperty(Navigator.prototype,'serviceWorker',{configurable:true,get:function(){return swStub}});
+                  }catch(e){}
                   window.__ghirasErrors=[];
                   window.addEventListener('error',function(ev){
                     try{ window.__ghirasErrors.push('error: '+(ev.message||'')+' @'+(ev.filename||'')+':'+(ev.lineno||0)); }catch(e){}

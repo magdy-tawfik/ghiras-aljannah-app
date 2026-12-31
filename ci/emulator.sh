@@ -18,9 +18,11 @@ adb exec-out screencap -p > evidence/00-launch.png || true
 adb shell am force-stop "$PKG"
 set +e
 adb shell am instrument -w "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee evidence/instrumentation.txt
+TEST_RC=${PIPESTATUS[0]}
 set -e
 for f in $(adb shell run-as "$PKG" ls files/shots | tr -d '\r'); do
   adb exec-out run-as "$PKG" cat "files/shots/$f" > "evidence/$f"
 done
 adb logcat -d -s WebViewChromium:* chromium:* > evidence/logcat-webview.txt || true
 ls -l evidence
+exit "$TEST_RC"
