@@ -1,0 +1,1 @@
+window.GHIRAS_DB="";
