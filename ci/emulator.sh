@@ -30,5 +30,6 @@ for f in $(adb shell run-as "$PKG" ls files/shots | tr -d '\r'); do
 done
 adb logcat -d -s WebViewChromium:* chromium:* > evidence/logcat-webview.txt || true
 adb logcat -d -s GhirasTest:* > evidence/test-steps.txt || true
+adb logcat -d -s GhirasApp:* > evidence/app-load.txt || true
 ls -l evidence
 exit "$TEST_RC"

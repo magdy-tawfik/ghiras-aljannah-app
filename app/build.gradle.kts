@@ -31,7 +31,7 @@ android {
   kotlin { jvmToolchain(17) }
 
   // large text assets stay compressed (JS is text and deflates well)
-  androidResources { noCompress += listOf("webp", "woff2", "png") }
+  androidResources { noCompress += listOf("webp", "woff2", "png", "js") }
 
   val signFile = providers.environmentVariable("GHIRAS_KEYSTORE").orNull
   if (signFile != null) {

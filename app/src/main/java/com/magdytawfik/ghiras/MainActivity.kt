@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var splash: FrameLayout
     private lateinit var bar: ProgressBar
     private val main = Handler(Looper.getMainLooper())
+    private val startedAt = System.currentTimeMillis()
 
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingGeoOrigin: String? = null
@@ -289,6 +290,10 @@ class MainActivity : ComponentActivity() {
                     tries++
                     if (result != null && result.contains("ready")) {
                         appReady = true
+                        android.util.Log.i(
+                            "GhirasApp",
+                            "app ready in ${System.currentTimeMillis() - startedAt} ms"
+                        )
                         reveal()
                     } else if (tries < 60) {
                         main.postDelayed(this, 250)
