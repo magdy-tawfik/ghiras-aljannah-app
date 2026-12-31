@@ -19,7 +19,7 @@ adb shell dumpsys meminfo "$PKG" > evidence/meminfo-after-launch.txt || true
 adb shell am force-stop "$PKG"
 adb logcat -c || true
 set +e
-adb shell am instrument -w "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee evidence/instrumentation.txt
+timeout 600 adb shell am instrument -w "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee evidence/instrumentation.txt
 TEST_RC=${PIPESTATUS[0]}
 set -e
 # INSTRUMENTATION_CODE is 0 even when the target process dies, so read the output too
