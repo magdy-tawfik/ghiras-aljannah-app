@@ -22,6 +22,10 @@ set +e
 adb shell am instrument -w "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee evidence/instrumentation.txt
 TEST_RC=${PIPESTATUS[0]}
 set -e
+# INSTRUMENTATION_CODE is 0 even when the target process dies, so read the output too
+if grep -qE 'FAILURES!!!|Process crashed|INSTRUMENTATION_FAILED|shortMsg=' evidence/instrumentation.txt; then
+  TEST_RC=1
+fi
 adb logcat -d -b crash > evidence/logcat-crash.txt || true
 adb logcat -d > evidence/logcat-full.txt || true
 adb shell dumpsys meminfo "$PKG" > evidence/meminfo.txt || true
